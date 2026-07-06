@@ -1,0 +1,13 @@
+.DS_Store
+.playwright-mcp/
+.tmp-*.html
+
+# Independent repositories in this workspace.
+/admin-server/
+/admin-web/
+/client-app/
+
+# Design sources and generated visual exports are managed outside root git.
+*.pen
+/原型图/
+/导出/
