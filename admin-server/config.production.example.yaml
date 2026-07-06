@@ -1,0 +1,90 @@
+server:
+  port: "8080"
+  mode: "production"
+  trusted_proxies:
+    - "10.0.0.0/8"
+  allowed_origins:
+    - "https://admin.ai-xcx.com"
+    - "https://app.ai-xcx.com"
+
+mysql:
+  dsn: "app_user:CHANGE_ME@tcp(mysql.internal:3306)/ai_xcx_admin?charset=utf8mb4&parseTime=True&loc=Local"
+
+redis:
+  addr: "redis.internal:6379"
+  password: "CHANGE_ME"
+  db: 0
+
+jwt:
+  secret: "CHANGE_ME_TO_A_RANDOM_32_PLUS_CHARACTER_SECRET"
+  expire_hour: 24
+
+storage:
+  driver: "s3"
+  local_dir: "uploads"
+  public_url: "https://cdn.example.com/media"
+  endpoint: "https://s3.example.com"
+  bucket: "ai-xcx-media"
+  region: "us-east-1"
+  access_key: "CHANGE_ME"
+  secret_key: "CHANGE_ME"
+  force_path_style: false
+  presign_expires_seconds: 900
+  max_image_size_bytes: 10485760
+  max_video_size_bytes: 104857600
+  lifecycle_enabled: true
+  lifecycle_retention_days: 30
+
+wechat_miniapp:
+  app_id: "CHANGE_ME_WECHAT_MINIAPP_APPID"
+  secret: "CHANGE_ME_WECHAT_MINIAPP_SECRET"
+  code2session_url: "https://api.weixin.qq.com/sns/jscode2session"
+  allow_mock_login: false
+  http_timeout_seconds: 5
+  code2session_max_retries: 1
+  request_domains:
+    - "https://api.ai-xcx.com"
+  upload_domains:
+    - "https://upload.ai-xcx.com"
+  download_domains:
+    - "https://cdn.ai-xcx.com"
+  socket_domains:
+    - "wss://socket.ai-xcx.com"
+  enable_subscribe_message: false
+  feedback_reply_template_id: "CHANGE_ME_FEEDBACK_REPLY_TEMPLATE_ID"
+
+payment:
+  wechat:
+    enabled: false
+    protocol: "wechat_v3"
+    app_id: "CHANGE_ME"
+    merchant: "CHANGE_ME"
+    mch_id: "CHANGE_ME"
+    secret: ""
+    notify_url: "https://api.example.com/api/v1/pay/wechat/notify"
+    allow_unsigned_dev_notify: false
+    notify_tolerance_seconds: 300
+    certificate_serial_no: "CHANGE_ME"
+    private_key_path: "/etc/ai-xcx/wechatpay/apiclient_key.pem"
+    private_key_pem: ""
+    api_v3_key: "CHANGE_ME_32_BYTE_API_V3_KEY"
+    base_url: "https://api.mch.weixin.qq.com"
+    platform_serial_no: "WECHATPAY_PLATFORM_CERT_SERIAL"
+    platform_cert_path: "/etc/ai-xcx/wechatpay/platform_cert.pem"
+    platform_cert_pem: ""
+    platform_public_key_path: ""
+    platform_public_key_pem: ""
+  alipay:
+    enabled: false
+    protocol: "alipay_app"
+    app_id: "CHANGE_ME"
+    merchant: "CHANGE_ME"
+    secret: ""
+    notify_url: "https://api.example.com/api/v1/pay/alipay/notify"
+    allow_unsigned_dev_notify: false
+    notify_tolerance_seconds: 300
+    private_key_path: "/etc/ai-xcx/alipay/app_private_key.pem"
+    private_key_pem: ""
+    base_url: "https://openapi.alipay.com/gateway.do"
+    platform_public_key_path: "/etc/ai-xcx/alipay/alipay_public_key.pem"
+    platform_public_key_pem: ""

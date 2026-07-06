@@ -1,0 +1,40 @@
+/* 全局设计变量，对齐原型图 untitled.pen 的设计令牌 */
+
+/* 主色 */
+$accent-primary: #7b5cfa;
+$accent-secondary: #4a6cf7;
+$accent-gold: #ffd54a;
+
+/* 背景 */
+$bg-page: #f5f6f8;
+$bg-card: #ffffff;
+$bg-dark: #1a1a2e;
+
+/* 文字 */
+$text-primary: #1a1a2e;
+$text-secondary: #8b8d97;
+$text-tertiary: #b4b6c0;
+$text-on-dark: #ffffff;
+
+/* 边框 */
+$border-color: #edeef2;
+
+/* 圆角 */
+$radius-lg: 24rpx;
+$radius-md: 16rpx;
+$radius-sm: 8rpx;
+
+/* ---- uni-app 内置变量（保留，部分插件依赖）---- */
+$uni-color-primary: #7b5cfa;
+$uni-color-success: #4cd964;
+$uni-color-warning: #f0ad4e;
+$uni-color-error: #dd524d;
+$uni-text-color: #1a1a2e;
+$uni-text-color-inverse: #fff;
+$uni-text-color-grey: #8b8d97;
+$uni-bg-color: #fff;
+$uni-bg-color-grey: #f5f6f8;
+$uni-border-color: #edeef2;
+$uni-font-size-sm: 24rpx;
+$uni-font-size-base: 28rpx;
+$uni-font-size-lg: 32rpx;

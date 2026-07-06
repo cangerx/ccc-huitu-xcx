@@ -2,10 +2,10 @@
 .playwright-mcp/
 .tmp-*.html
 
-# Independent repositories in this workspace.
-/admin-server/
-/admin-web/
-/client-app/
+# Independent repository metadata from the source workspace.
+/admin-server/.git/
+/admin-web/.git/
+/client-app/.git/
 
 # Design sources and generated visual exports are managed outside root git.
 *.pen
