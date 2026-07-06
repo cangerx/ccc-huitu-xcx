@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"log"
 	"os"
@@ -11,9 +12,11 @@ import (
 	"gorm.io/gorm/clause"
 
 	"ai-xcx-admin/internal/config"
+	"ai-xcx-admin/internal/dbmigrate"
 	"ai-xcx-admin/internal/model"
 	"ai-xcx-admin/internal/pkg"
 	"ai-xcx-admin/internal/service"
+	"ai-xcx-admin/migrations"
 )
 
 // 一次性种子脚本：创建 R_SUPER 角色 + admin 用户并绑定该角色，走 service 层保证 casbin 同步
@@ -28,39 +31,12 @@ func main() {
 		log.Fatalf("连接数据库失败: %v", err)
 	}
 
-	if err := db.AutoMigrate(
-		&model.User{},
-		&model.Menu{},
-		&model.MenuButton{},
-		&model.Role{},
-		&model.UserRole{},
-		&model.RoleMenu{},
-		&model.RoleButton{},
-		&model.AppUser{},
-		&model.AppUserAuth{},
-		&model.UserPointsAccount{},
-		&model.UserPointsLedger{},
-		&model.AITask{},
-		&model.AITaskEvent{},
-		&model.AIProvider{},
-		&model.ProviderCallLog{},
-		&model.AppToolCategory{},
-		&model.AppTool{},
-		&model.AppTemplateCategory{},
-		&model.AppTemplate{},
-		&model.AppTemplateUsage{},
-		&model.VIPPlan{},
-		&model.VIPOrder{},
-		&model.UserMembership{},
-		&model.UserAsset{},
-		&model.UserFavorite{},
-		&model.UserFeedback{},
-		&model.InviteRelation{},
-		&model.InviteRewardRule{},
-		&model.AdminAuditLog{},
-		&model.DashboardDailyStat{},
-	); err != nil {
+	if applied, err := dbmigrate.ApplyUp(context.Background(), db, migrations.FS, "."); err != nil {
 		log.Fatalf("数据库迁移失败: %v", err)
+	} else {
+		for _, migration := range applied {
+			log.Printf("数据库迁移完成: version=%06d name=%s", migration.Version, migration.Name)
+		}
 	}
 
 	enforcer, err := pkg.NewCasbinEnforcer(db)

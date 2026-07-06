@@ -1,14 +1,17 @@
 package main
 
 import (
+	"context"
 	"log"
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 
 	"ai-xcx-admin/internal/config"
+	"ai-xcx-admin/internal/dbmigrate"
 	"ai-xcx-admin/internal/model"
 	"ai-xcx-admin/internal/service"
+	"ai-xcx-admin/migrations"
 )
 
 // 一次性种子脚本：为 AI 模块准备数据 —— 给 admin(id=1) 充算力 + 为各项能力补齐 Mock 渠道
@@ -22,8 +25,12 @@ func main() {
 		log.Fatalf("连接数据库失败: %v", err)
 	}
 
-	if err := db.AutoMigrate(&model.UserPointsAccount{}, &model.UserPointsLedger{}); err != nil {
+	if applied, err := dbmigrate.ApplyUp(context.Background(), db, migrations.FS, "."); err != nil {
 		log.Fatalf("数据库迁移失败: %v", err)
+	} else {
+		for _, migration := range applied {
+			log.Printf("数据库迁移完成: version=%06d name=%s", migration.Version, migration.Name)
+		}
 	}
 
 	// 给 admin 补足到 10000 算力，同时写入账户流水

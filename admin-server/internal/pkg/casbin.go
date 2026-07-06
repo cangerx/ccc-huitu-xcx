@@ -14,7 +14,13 @@ var casbinFS embed.FS
 
 // NewCasbinEnforcer 基于 GORM 复用已有连接，策略表自动建在同一个数据库里
 func NewCasbinEnforcer(db *gorm.DB) (*casbin.Enforcer, error) {
-	adapter, err := gormadapter.NewAdapterByDBUseTableName(db, "", "sys_casbin_rule")
+	adapterDB := db
+	if db != nil && db.Dialector.Name() == "mysql" {
+		adapterDB = db.Session(&gorm.Session{})
+		gormadapter.TurnOffAutoMigrate(adapterDB)
+	}
+
+	adapter, err := gormadapter.NewAdapterByDBUseTableName(adapterDB, "", "sys_casbin_rule")
 	if err != nil {
 		return nil, err
 	}

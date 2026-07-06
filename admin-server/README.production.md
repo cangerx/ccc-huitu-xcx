@@ -19,6 +19,29 @@ cp config.production.example.yaml /etc/ai-xcx/config.yaml
 - `wechat_miniapp.feedback_reply_template_id`: 开启订阅消息触达时必须填写微信公众平台反馈回复模板 ID
 - `payment.*`: 没拿到正式微信/支付宝参数前保持 `enabled: false`
 
+
+## 数据库迁移
+
+数据库结构已改为 git 跟踪的版本化迁移文件，位置：
+
+```text
+migrations/000001_initial_schema.up.sql
+migrations/000001_initial_schema.down.sql
+```
+
+服务启动前会自动执行未应用的 `*.up.sql`，并在 `schema_migrations` 表记录版本号和 SHA-256 校验和。生产发布时也可以先单独执行迁移：
+
+```sh
+./ai-xcx-admin-server -config /etc/ai-xcx/config.yaml -migrate-only
+```
+
+规范：
+
+- 新增表/字段/索引时新建递增版本文件，不修改已发布的历史迁移。
+- 命名格式：`000002_xxx.up.sql` 和对应 `000002_xxx.down.sql`。
+- 业务启动逻辑不再依赖 GORM `AutoMigrate` 作为生产建表来源。
+- 已经手工建过表的环境需要先对齐 `migrations/000001_initial_schema.up.sql`，再在变更窗口补录 `schema_migrations` 的初始版本记录；空库直接执行 `-migrate-only` 即可。
+
 生产配置校验：
 
 ```sh

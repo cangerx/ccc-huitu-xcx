@@ -12,13 +12,14 @@ import (
 	"gorm.io/gorm"
 
 	"ai-xcx-admin/internal/config"
-	"ai-xcx-admin/internal/model"
+	"ai-xcx-admin/internal/dbmigrate"
 	"ai-xcx-admin/internal/payment"
 	"ai-xcx-admin/internal/pkg"
 	"ai-xcx-admin/internal/provider"
 	"ai-xcx-admin/internal/router"
 	"ai-xcx-admin/internal/service"
 	"ai-xcx-admin/internal/worker"
+	"ai-xcx-admin/migrations"
 )
 
 func main() {
@@ -32,6 +33,7 @@ func run(args []string) error {
 	configPath := flags.String("config", "config.yaml", "配置文件路径")
 	checkConfig := flags.Bool("check-config", false, "仅加载并校验配置，不启动服务")
 	productionCheck := flags.Bool("production-check", false, "执行生产上线自检并输出JSON，不启动服务")
+	migrateOnly := flags.Bool("migrate-only", false, "仅执行数据库版本化迁移，不启动服务")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
@@ -56,42 +58,16 @@ func run(args []string) error {
 		return fmt.Errorf("连接数据库失败: %w", err)
 	}
 
-	if err := db.AutoMigrate(
-		&model.User{},
-		&model.Menu{},
-		&model.MenuButton{},
-		&model.Role{},
-		&model.UserRole{},
-		&model.RoleMenu{},
-		&model.RoleButton{},
-		&model.AppUser{},
-		&model.AppUserAuth{},
-		&model.UserPointsAccount{},
-		&model.UserPointsLedger{},
-		&model.AITask{},
-		&model.AITaskEvent{},
-		&model.AIProvider{},
-		&model.ProviderCallLog{},
-		&model.AppToolCategory{},
-		&model.AppTool{},
-		&model.AppTemplateCategory{},
-		&model.AppTemplate{},
-		&model.AppTemplateUsage{},
-		&model.VIPPlan{},
-		&model.VIPOrder{},
-		&model.UserMembership{},
-		&model.UserAsset{},
-		&model.UserFavorite{},
-		&model.UserFeedback{},
-		&model.UserNotification{},
-		&model.InviteRelation{},
-		&model.InviteRewardRule{},
-		&model.AdminAuditLog{},
-		&model.DashboardDailyStat{},
-		&model.SystemSetting{},
-		&model.SystemSettingAudit{},
-	); err != nil {
+	appliedMigrations, err := dbmigrate.ApplyUp(context.Background(), db, migrations.FS, ".")
+	if err != nil {
 		return fmt.Errorf("数据库迁移失败: %w", err)
+	}
+	for _, migration := range appliedMigrations {
+		log.Printf("数据库迁移完成: version=%06d name=%s", migration.Version, migration.Name)
+	}
+	if *migrateOnly {
+		log.Printf("数据库迁移检查完成: applied=%d", len(appliedMigrations))
+		return nil
 	}
 
 	if err := service.SeedDefaultContent(db); err != nil {
