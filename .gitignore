@@ -1,6 +1,7 @@
 .DS_Store
 .playwright-mcp/
 .tmp-*.html
+.idea
 
 # Independent repository metadata from the source workspace.
 /admin-server/.git/
